@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLSL Playground</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="layout">
+        <main class="viewport">
+            <canvas id="canvas"></canvas>
+        </main>
+
+        <aside class="editor">
+            <h2>Fragment Shader</h2>
+
+            <textarea id="fragmentShader" spellcheck="false">#version 300 es
+precision highp float;
+
+in vec2 vUV;
+in vec4 vColor;
+
+uniform sampler2D uTexture;
+
+out vec4 fragColor;
+
+float lineDist(vec2 p, ivec2 params) {
+    vec4 line = texelFetch(uTexture, params, 0);
+    vec2 lp0 = line.xy;
+    vec2 lp1 = line.zw;
+    vec2 ldir = lp1- lp0;
+    float t = clamp(dot(p - lp0, ldir) / dot(ldir, ldir), 0.0, 1.0);
+    vec2 lp = t * ldir;
+
+   return length(p - lp0 - lp);
+}
+
+void main() {
+    float d = lineDist(vUV, ivec2(0, 0));
+
+    if (d > 0.01)
+        fragColor = vec4(1.0);
+    else
+        fragColor = vec4(0.0);
+    //fragColor = texture(uTexture, vUV);
+}</textarea>
+
+            <button id="compileButton">Compile & Render</button>
+
+            <pre id="shaderErrors"></pre>
+        </aside>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
