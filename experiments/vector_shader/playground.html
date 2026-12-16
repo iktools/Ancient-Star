@@ -38,13 +38,16 @@ float lineDist(vec2 p, ivec2 params) {
 }
 
 void main() {
-    float d = lineDist(vUV, ivec2(0, 0));
+    int n = int(texelFetch(uTexture, ivec2(0, 0), 0).r * 255.0 + 0.5);
+    float d = 10.0;
+    for (int i = 0; i < n; i++) {
+        d = min(d, lineDist(vUV, ivec2(i + 1, 0)));
+    }
 
     if (d > 0.01)
         fragColor = vec4(1.0);
     else
         fragColor = vec4(0.0);
-    //fragColor = texture(uTexture, vUV);
 }</textarea>
 
             <button id="compileButton">Compile & Render</button>

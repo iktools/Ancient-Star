@@ -267,9 +267,24 @@ function render() {
 /*
     Texturing
 */
-function createTexture(width, height, pixels) {
+function createTexture(width, height) {
     const data = new Uint8Array(width * height * 4);
-
+	const pixels = [];
+	let i = 0;
+	for (let y = 0; y < height; y++) {
+		if (pixels.length <= y)
+			pixels.push([]);
+		for (let x = 0; x < width; x++) {
+			if (pixels[y].length <= x)
+				pixels[y].push([0, 0, 0, 0]);
+			if (i < shapes.length) {
+				pixels[y][x] = shapes[i];
+				i++;
+			}
+		}
+	}
+	pixels[0][0] = [shapeCount, 0, 0, 0];
+console.log(pixels);
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
             const pixel = pixels[y][x];
@@ -327,38 +342,22 @@ function createTexture(width, height, pixels) {
     return texture;
 }
 
+function line(x0, y0, x1, y1) {
+    shapes.push([x0 * 255, y0 * 255, x1 * 255, y1 * 255]);
+	shapeCount++;
+}
+
+
 // --------------------------------------------------
 // Initialization
 // --------------------------------------------------
 
-const pixels = [
-    [
-        [0,   0,   250, 250],
-        [255, 255,   0, 255],
-        [  0, 255,   0, 255],
-        [  0, 255, 255, 255]
-    ],
-    [
-        [255,   0, 255, 255],
-        [255, 255, 255, 255],
-        [128, 128, 128, 255],
-        [  0,   0,   0, 255]
-    ],
-    [
-        [255, 128,   0, 255],
-        [128, 255,   0, 255],
-        [  0, 128, 255, 255],
-        [128,   0, 255, 255]
-    ],
-    [
-        [ 40,  40,  40, 255],
-        [ 80,  80,  80, 255],
-        [160, 160, 160, 255],
-        [255, 255, 255, 255]
-    ]
-];
 
-const texture = createTexture(4, 4, pixels);
+const shapes = [[0, 0, 0, 0]];
+let shapeCount = 0;
+line(0.1, 0.1, 0.75, 0.39);
+
+const texture = createTexture(4, 4);
 
 window.addEventListener("resize", render);
 
