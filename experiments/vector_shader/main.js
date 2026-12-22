@@ -270,20 +270,22 @@ function render() {
 function createTexture(width, height) {
     const data = new Uint8Array(width * height * 4);
 	const pixels = [];
-	let i = 0;
+
 	for (let y = 0; y < height; y++) {
 		if (pixels.length <= y)
 			pixels.push([]);
 		for (let x = 0; x < width; x++) {
 			if (pixels[y].length <= x)
 				pixels[y].push([0, 0, 0, 0]);
-			if (i < shapes.length) {
-				pixels[y][x] = shapes[i];
-				i++;
-			}
 		}
 	}
-	pixels[0][0] = [shapeCount, 0, 0, 0];
+	
+	pixels[0][0] = [shapes.length, 0, 0, 0];
+	for (let i = 0; i < shapes.length; i++) {
+		for (let j = 0; j < shapes[i].length; j++)
+			pixels[i + 1][j] = shapes[i][j];
+	}
+	
 console.log(pixels);
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
@@ -296,7 +298,7 @@ console.log(pixels);
             data[index + 3] = pixel[3]; // A
         }
     }
-
+console.log(data);
     const texture = gl.createTexture();
 
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -342,9 +344,22 @@ console.log(pixels);
     return texture;
 }
 
-function line(x0, y0, x1, y1) {
-    shapes.push([x0 * 255, y0 * 255, x1 * 255, y1 * 255]);
-	shapeCount++;
+function line(x0, y0, x1, y1, cx1=0, cy1=0, cx2=0, cy2=0) {
+	if (cx1 !== 0 || cy1 !== 0) {
+		const l = Math.sqrt(cx1*cx1 + cy1*cy1);
+		cx1 /= l;
+		cy1 /= l;
+	}
+	if (cx2 !== 0 || cy2 !== 0) {
+		const l = Math.sqrt(cx2*cx2 + cy2*cy2);
+		cx2 /= l;
+		cy2 /= l;
+	}
+	
+    shapes.push([
+		[x0 * 255, y0 * 255, x1 * 255, y1 * 255], 
+		[(cx1 + 1) * 255 / 2, (cy1 + 1) * 255 / 2, (cx2 + 1) * 255 / 2, (cy2 + 1) * 255 / 2]
+	]);
 }
 
 
@@ -353,9 +368,8 @@ function line(x0, y0, x1, y1) {
 // --------------------------------------------------
 
 
-const shapes = [[0, 0, 0, 0]];
-let shapeCount = 0;
-line(0.1, 0.1, 0.75, 0.39);
+const shapes = [];
+line(0.1, 0.1, 0.75, 0.39, 10, 10, 0, -1);
 
 const texture = createTexture(4, 4);
 

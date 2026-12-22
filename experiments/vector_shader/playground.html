@@ -33,15 +33,26 @@ float lineDist(vec2 p, ivec2 params) {
     vec2 ldir = lp1- lp0;
     float t = clamp(dot(p - lp0, ldir) / dot(ldir, ldir), 0.0, 1.0);
     vec2 lp = t * ldir;
-
-   return length(p - lp0 - lp);
+	float d = length(p - lp0 - lp);
+	
+	vec4 subplane = texelFetch(uTexture, params + ivec2(1, 0), 0) * 2.0 - 1.0;
+	vec2 cutline = subplane.xy;
+	if ((cutline.x != 0.0 || cutline.y != 0.0) && dot(p - lp0, cutline) < 0.0) {
+		return 10.0;
+	}
+	cutline = subplane.zw;
+	if ((cutline.x != 0.0 || cutline.y != 0.0) && dot(p - lp1, cutline) < 0.0) {
+		return 10.0;
+	}
+	
+	return d;
 }
 
 void main() {
     int n = int(texelFetch(uTexture, ivec2(0, 0), 0).r * 255.0 + 0.5);
     float d = 10.0;
     for (int i = 0; i < n; i++) {
-        d = min(d, lineDist(vUV, ivec2(i + 1, 0)));
+        d = min(d, lineDist(vUV, ivec2(0, i + 1)));
     }
 
     if (d > 0.01)
